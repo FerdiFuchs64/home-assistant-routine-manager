@@ -77,7 +77,7 @@ def sync_routines(
         username=connection["username"],
         password=connection["password"],
         timeout=30,
-        ssl_verify_cert=True,
+        ssl_verify_cert=connection.get("verify_ssl", True),
         auth_type="basic",
     )
 
