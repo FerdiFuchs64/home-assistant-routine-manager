@@ -1,0 +1,285 @@
+# Routine Manager
+
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-18BCF2?logo=homeassistant)](https://www.home-assistant.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+A custom integration for [Home Assistant](https://www.home-assistant.io/) to manage recurring household routines and optionally synchronize their scheduled occurrences with a Nextcloud calendar over CalDAV. The repository also includes a Lovelace dashboard card.
+
+## Features
+
+- Create, edit, complete, and delete recurring routines.
+- Set a recurrence interval in days and track the next due date.
+- See whether a routine is upcoming, due today, overdue, or inactive.
+- Complete a routine early with confirmation.
+- Configure a start time, duration, and optional calendar reminder.
+- Choose a Material Design Icon for each routine.
+- Optionally show a routine's calculated end time on the dashboard card.
+- Retrieve due routines, upcoming routines, and a projected schedule through Home Assistant actions.
+- Synchronize routine events with a selected Nextcloud calendar.
+- Automatically synchronize after routine changes and once daily at 03:00 (Home Assistant local time).
+- Store routine data in Home Assistant's built-in storage.
+
+## Requirements
+
+- A supported Home Assistant installation with custom integrations enabled.
+- A Nextcloud server with at least one calendar.
+- A dedicated Nextcloud app password is recommended.
+- Home Assistant must be able to reach the Nextcloud CalDAV endpoint.
+- The Nextcloud server must present a TLS certificate trusted by the Home Assistant host.
+
+## Installation
+
+### 1. Install the integration
+
+Create the integration directory and copy the repository files into it:
+
+```bash
+mkdir -p /config/custom_components/routine_manager
+```
+
+Copy these files and folders from the repository into `/config/custom_components/routine_manager/`:
+
+- `__init__.py`
+- `caldav_sync.py`
+- `config_flow.py`
+- `const.py`
+- `manifest.json`
+- `storage.py`
+- `translations/`
+
+Alternatively, clone this repository directly into the integration directory if it is empty:
+
+```bash
+git clone https://github.com/FerdiFuchs64/home-assistant-routine-manager.git /config/custom_components/routine_manager
+```
+
+Restart Home Assistant.
+
+### 2. Configure Nextcloud
+
+1. Open **Settings → Devices & services → Add integration**.
+2. Search for **Routine Manager**.
+3. Enter your Nextcloud CalDAV URL, username, and app password.
+4. Select the calendar that should receive routine events.
+
+A typical CalDAV base URL looks like this:
+
+```text
+https://nextcloud.example.com/remote.php/dav/
+```
+
+Use your own server address. Do not put credentials or private server details into the repository.
+
+**TLS certificate verification is enabled.** Use a valid certificate whose issuing CA is trusted by Home Assistant. Self-signed or otherwise untrusted certificates will cause the connection to fail; do not disable certificate verification on an internet-facing connection.
+
+### 3. Install the Lovelace card
+
+Copy the current card file to Home Assistant's `www` directory:
+
+```bash
+mkdir -p /config/www
+cp /config/custom_components/routine_manager/www/routine-manager-card-v15.js /config/www/routine-manager-card-v15.js
+```
+
+Then:
+
+1. Open **Settings → Dashboards → Resources**.
+2. Add `/local/routine-manager-card-v15.js`.
+3. Select **JavaScript module** as the resource type.
+4. Reload the dashboard (a hard refresh may be required).
+5. Add a Manual card with this configuration:
+
+```yaml
+type: custom:routine-manager-card
+title: My Routines
+```
+
+The card uses Home Assistant frontend components for its dialog, form selectors, icon picker, and buttons. Its routine list is a custom layout.
+
+### Updating
+
+If you cloned the repository directly into `/config/custom_components/routine_manager`:
+
+```bash
+cd /config/custom_components/routine_manager
+git pull
+cp www/routine-manager-card-v15.js /config/www/routine-manager-card-v15.js
+```
+
+Restart Home Assistant after updating the integration. If a future card release uses a new filename, update the Lovelace resource URL as well.
+
+## Card options
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `type` | string | required | `custom:routine-manager-card` |
+| `title` | string | `Routinen` | Card heading |
+| `show_inactive` | boolean | `false` | Include inactive routines |
+
+## Available Home Assistant actions
+
+All actions are registered under the `routine_manager` domain.
+
+### Create a routine
+
+```yaml
+action: routine_manager.create_routine
+data:
+  name: Vacuuming
+  category: Household
+  interval_days: 7
+  start_date: "2026-12-28"
+  time: "09:00"
+  duration_minutes: 30
+  reminder_enabled: true
+  reminder_minutes: 30
+```
+
+Required fields: `name`, `interval_days`, and `start_date`.
+
+Optional fields include `category`, `time`, `duration_minutes`, `reminder_enabled`, `reminder_minutes`, `icon`, and `show_end_time`.
+
+### Get all routines
+
+```yaml
+action: routine_manager.get_routines
+response_variable: routine_data
+```
+
+### Get due routines
+
+```yaml
+action: routine_manager.get_due_routines
+response_variable: routine_data
+```
+
+### Get upcoming routines
+
+```yaml
+action: routine_manager.get_upcoming_routines
+data:
+  days: 30
+response_variable: routine_data
+```
+
+### Get the projected schedule
+
+```yaml
+action: routine_manager.get_schedule
+data:
+  days: 90
+response_variable: schedule
+```
+
+### Complete a routine
+
+```yaml
+action: routine_manager.complete_routine
+data:
+  routine_id: "YOUR_ROUTINE_ID"
+response_variable: result
+```
+
+Set `force: true` to allow early completion. The next interval starts on the actual completion date.
+
+### Update a routine
+
+```yaml
+action: routine_manager.update_routine
+data:
+  routine_id: "YOUR_ROUTINE_ID"
+  time: "10:00"
+  duration_minutes: 45
+```
+
+Only supplied fields are changed. Updating `start_date` also resets `next_due` to that date.
+
+### Delete a routine
+
+```yaml
+action: routine_manager.delete_routine
+data:
+  routine_id: "YOUR_ROUTINE_ID"
+```
+
+### Synchronize the calendar manually
+
+```yaml
+action: routine_manager.sync_calendar
+data:
+  days: 90
+response_variable: sync_result
+```
+
+## Calendar synchronization
+
+- Routine events are generated for the next 90 days by default.
+- Each event uses the routine's configured start time and duration.
+- Optional display alarms are included in iCalendar events.
+- The Home Assistant configured time zone is used.
+- Changes are synchronized after routine creation, editing, completion, and deletion.
+- A daily synchronization runs at 03:00 Home Assistant local time.
+- If synchronization fails, the routine remains stored in Home Assistant; the error is logged and a later synchronization can retry.
+- Only calendar events with the Routine Manager UID prefix are modified or removed. Unrelated calendar events are left untouched.
+
+## Data and privacy
+
+- Routine data is stored locally in Home Assistant's `.storage` directory.
+- Nextcloud credentials are entered through Home Assistant's config flow and are not hard-coded in this repository.
+- Use a dedicated app password and revoke it if you suspect it has been exposed.
+- Do not publish Home Assistant backups, `.storage` files, logs, database exports, or screenshots containing personal information.
+
+## Repository structure
+
+```text
+.
+├── __init__.py
+├── caldav_sync.py
+├── config_flow.py
+├── const.py
+├── manifest.json
+├── storage.py
+├── translations/
+│   └── de.json
+├── www/
+│   └── routine-manager-card-v15.js
+├── LICENSE
+└── README.md
+```
+
+## Troubleshooting
+
+**The integration does not appear**
+
+- Confirm that the files are in `/config/custom_components/routine_manager/`.
+- Check that `manifest.json` is valid JSON.
+- Restart Home Assistant and inspect its logs.
+
+**Nextcloud connection fails**
+
+- Verify the CalDAV URL, username, and app password.
+- Confirm that Home Assistant can reach the server.
+- Check that the server uses a valid TLS certificate trusted by Home Assistant.
+
+**The dashboard card is not found**
+
+- Confirm that the JavaScript file is in `/config/www/`.
+- Confirm that the resource URL starts with `/local/` and uses the JavaScript module type.
+- Reload the browser or Home Assistant app after changing the resource.
+
+**A calendar event does not update**
+
+- Run `routine_manager.sync_calendar` manually.
+- Inspect the action response and Home Assistant logs.
+
+## Contributing
+
+Bug reports and pull requests are welcome. When reporting an issue, include the Home Assistant version, the integration version, sanitized logs, and clear reproduction steps. Remove usernames, server URLs, IP addresses, tokens, and passwords from logs before posting.
+
+## Security
+
+Please do not report security vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) for responsible disclosure instructions.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).

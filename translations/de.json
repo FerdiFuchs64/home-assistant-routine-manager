@@ -1,0 +1,68 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nextcloud verbinden",
+        "description": "Gib deine Nextcloud-Zugangsdaten ein.",
+        "data": {
+          "url": "CalDAV-Adresse",
+          "username": "Benutzername",
+          "password": "App-Passwort"
+        }
+      },
+      "calendar": {
+        "title": "Kalender auswählen",
+        "description": "Wähle den Kalender für deine Routinen aus.",
+        "data": {
+          "calendar_url": "Kalender"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe Adresse und Zugangsdaten.",
+      "no_calendars": "Es wurden keine Kalender gefunden.",
+      "invalid_calendar": "Ungültiger Kalender."
+    },
+    "abort": {
+      "already_configured": "Der Routine Manager ist bereits eingerichtet."
+    }
+  },
+  "services": {
+    "create_routine": {
+      "name": "Routine erstellen",
+      "description": "Erstellt eine neue wiederkehrende Routine."
+    },
+    "update_routine": {
+      "name": "Routine bearbeiten",
+      "description": "Ändert die Einstellungen einer bestehenden Routine."
+    },
+    "delete_routine": {
+      "name": "Routine löschen",
+      "description": "Löscht eine Routine dauerhaft."
+    },
+    "get_routines": {
+      "name": "Alle Routinen abrufen",
+      "description": "Gibt alle gespeicherten Routinen mit ihrem aktuellen Status zurück."
+    },
+    "get_due_routines": {
+      "name": "Fällige Routinen abrufen",
+      "description": "Gibt überfällige und heute fällige Routinen zurück."
+    },
+    "get_upcoming_routines": {
+      "name": "Bevorstehende Routinen abrufen",
+      "description": "Gibt Routinen zurück, die innerhalb des angegebenen Zeitraums fällig werden."
+    },
+    "get_schedule": {
+      "name": "Routine-Terminplan abrufen",
+      "description": "Erstellt eine Liste aller geplanten Routine-Termine im gewählten Zeitraum."
+    },
+    "complete_routine": {
+      "name": "Routine als erledigt markieren",
+      "description": "Markiert eine fällige Routine als erledigt und berechnet den nächsten Termin."
+    },
+    "sync_calendar": {
+      "name": "Mit Nextcloud-Kalender synchronisieren",
+      "description": "Synchronisiert die Routinen mit dem ausgewählten Nextcloud-Kalender."
+    }
+  }
+}

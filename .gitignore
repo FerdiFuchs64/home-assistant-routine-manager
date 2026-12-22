@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environments
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Home Assistant private data
+.storage/
+**/.storage/
+secrets.yaml
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
