@@ -151,7 +151,7 @@ async def async_setup_entry(
             )
         except Exception:
             _LOGGER.exception(
-                "Automatische Nextcloud-Synchronisierung fehlgeschlagen"
+                "Automatische CalDAV-Synchronisierung fehlgeschlagen"
             )
             return None
 
@@ -480,7 +480,7 @@ async def async_setup_entry(
 
         except Exception as err:
             raise HomeAssistantError(
-                f"Nextcloud-Synchronisierung fehlgeschlagen: {err}"
+                f"CalDAV-Synchronisierung fehlgeschlagen: {err}"
             ) from err
 
     services = {
