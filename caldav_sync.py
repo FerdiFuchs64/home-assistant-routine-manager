@@ -70,7 +70,7 @@ def sync_routines(
     days=90,
     timezone_name="UTC",
 ):
-    """Create or update timed routine events in Nextcloud."""
+    """Create or update timed routine events on the configured CalDAV server."""
 
     client = DAVClient(
         url=connection["url"],
