@@ -23,6 +23,7 @@ A custom integration for [Home Assistant](https://www.home-assistant.io/) to man
 
 ## Requirements
 
+- Home Assistant 2026.3 or newer (for local integration branding).
 - A supported Home Assistant installation with custom integrations enabled.
 - A CalDAV-compatible calendar server with at least one calendar.
 - An app-specific password is recommended when supported by your provider.
@@ -87,22 +88,18 @@ Use your own server address. Do not put credentials or private server details in
 
 **TLS certificate verification is enabled.** Use a valid certificate whose issuing CA is trusted by Home Assistant. Self-signed or otherwise untrusted certificates will cause the connection to fail; do not disable certificate verification on an internet-facing connection.
 
-### 3. Install the Lovelace card
+### 3. Add the Lovelace card
 
-Copy the current card file to Home Assistant's `www` directory:
+The JavaScript card is bundled with the integration. When Routine Manager is set up, Home Assistant serves and loads it automatically. No manual copy to `/config/www` and no manual resource entry are required.
 
-```bash
-mkdir -p /config/www
-cp /config/custom_components/routine_manager/www/routine-manager-card-v15.js /config/www/routine-manager-card-v15.js
-```
+To add it to a dashboard:
 
-Then:
+1. Open your dashboard and choose **Edit dashboard**.
+2. Select **Add card**.
+3. Find **Routine Manager** under the custom cards (or choose **Manual** if your frontend does not show the picker entry).
+4. Add and save the card.
 
-1. Open **Settings → Dashboards → Resources**.
-2. Add `/local/routine-manager-card-v15.js`.
-3. Select **JavaScript module** as the resource type.
-4. Reload the dashboard (a hard refresh may be required).
-5. Add a Manual card with this configuration:
+Example YAML for the manual editor:
 
 ```yaml
 type: custom:routine-manager-card
@@ -113,15 +110,7 @@ The card uses Home Assistant frontend components for its dialog, form selectors,
 
 ### Updating
 
-If you cloned the repository directly into `/config/custom_components/routine_manager`:
-
-```bash
-cd /config/custom_components/routine_manager
-git pull
-cp www/routine-manager-card-v15.js /config/www/routine-manager-card-v15.js
-```
-
-Restart Home Assistant after updating the integration. If a future card release uses a new filename, update the Lovelace resource URL as well.
+Update Routine Manager through HACS (or pull the latest repository files if installed manually), then restart Home Assistant. The card JavaScript is served from the integration itself, so its URL does not need to be changed after updates.
 
 ## Card options
 

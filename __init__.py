@@ -1,9 +1,15 @@
 from datetime import date, datetime, timedelta
 import logging
+from pathlib import Path
 from uuid import uuid4
 
 import voluptuous as vol
 
+from homeassistant.components.frontend import (
+    add_extra_js_url,
+    remove_extra_js_url,
+)
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -20,6 +26,10 @@ from .caldav_sync import sync_routines
 
 
 _LOGGER = logging.getLogger(__name__)
+
+CARD_URL = "/routine_manager/routine-manager-card-v15.js"
+CARD_PATH = Path(__file__).parent / "www" / "routine-manager-card-v15.js"
+CARD_STATIC_REGISTERED = f"{DOMAIN}_card_static_registered"
 
 
 TIME_SCHEMA = vol.Match(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
@@ -122,6 +132,12 @@ def enrich_routine(routine, today):
 
 
 async def async_setup(hass: HomeAssistant, config: dict):
+    """Serve the bundled Lovelace card JavaScript."""
+    if not hass.data.get(CARD_STATIC_REGISTERED):
+        await hass.http.async_register_static_paths([
+            StaticPathConfig(CARD_URL, str(CARD_PATH), False)
+        ])
+        hass.data[CARD_STATIC_REGISTERED] = True
     return True
 
 
@@ -129,6 +145,10 @@ async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
 ):
+    # Load the custom card automatically so it is available in the dashboard
+    # card picker without a manually configured Lovelace resource.
+    add_extra_js_url(hass, CARD_URL)
+
     storage = RoutineStorage(hass)
     await storage.async_load()
 
@@ -557,5 +577,8 @@ async def async_unload_entry(
         unsubscribe_sync()
 
     hass.data[DOMAIN].pop(entry.entry_id, None)
+
+    if not hass.config_entries.async_entries(DOMAIN):
+        remove_extra_js_url(hass, CARD_URL)
 
     return True
