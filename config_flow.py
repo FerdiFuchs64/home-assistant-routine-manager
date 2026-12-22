@@ -22,7 +22,6 @@ def get_calendars(url, username, password, verify_ssl=True):
         username=username,
         password=password,
         timeout=15,
-        ssl_verify_cert=True,
         auth_type="basic",
         ssl_verify_cert=verify_ssl,
     )
