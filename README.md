@@ -3,6 +3,8 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-18BCF2?logo=homeassistant)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+[![Add repository to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FerdiFuchs64&repository=home-assistant-routine-manager&category=integration)
+
 A custom integration for [Home Assistant](https://www.home-assistant.io/) to manage recurring household routines and optionally synchronize their scheduled occurrences with a Nextcloud calendar over CalDAV. The repository also includes a Lovelace dashboard card.
 
 ## Features
@@ -29,7 +31,18 @@ A custom integration for [Home Assistant](https://www.home-assistant.io/) to man
 
 ## Installation
 
-### 1. Install the integration
+### Install with HACS
+
+[![Add repository to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FerdiFuchs64&repository=home-assistant-routine-manager&category=integration)
+
+1. Open the link above and confirm adding this repository to HACS.
+2. In Home Assistant, open **HACS** and download **Routine Manager**.
+3. Restart Home Assistant.
+4. Open **Settings → Devices & services → Add integration** and search for **Routine Manager**.
+
+This repository is currently installed as a custom HACS repository. It is not yet part of the default HACS catalog.
+
+### Manual installation
 
 Create the integration directory and copy the repository files into it:
 
