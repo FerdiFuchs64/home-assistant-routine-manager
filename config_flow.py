@@ -15,7 +15,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def get_calendars(url, username, password):
-    """Connect to Nextcloud and retrieve calendars."""
+    """Connect to a CalDAV server and retrieve calendars."""
 
     client = DAVClient(
         url=url,
@@ -87,7 +87,7 @@ class RoutineManagerConfigFlow(
 
             except Exception as err:
                 _LOGGER.exception(
-                    "Fehler bei der Verbindung zu Nextcloud: %s",
+                    "CalDAV-Verbindung fehlgeschlagen: %s",
                     err
                 )
                 errors["base"] = "cannot_connect"
