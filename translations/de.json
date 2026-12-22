@@ -7,7 +7,7 @@
         "data": {
           "url": "CalDAV-Adresse",
           "username": "Benutzername",
-          "password": "App-Passwort"
+          "password": "Passwort oder App-Passwort"
         }
       },
       "calendar": {
