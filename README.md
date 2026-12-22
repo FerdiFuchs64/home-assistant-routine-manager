@@ -5,7 +5,7 @@
 
 [![Add repository to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FerdiFuchs64&repository=home-assistant-routine-manager&category=integration)
 
-A custom integration for [Home Assistant](https://www.home-assistant.io/) to manage recurring household routines and optionally synchronize their scheduled occurrences with a Nextcloud calendar over CalDAV. The repository also includes a Lovelace dashboard card.
+A custom integration for [Home Assistant](https://www.home-assistant.io/) to manage recurring household routines and optionally synchronize their scheduled occurrences with any compatible CalDAV calendar server. The repository also includes a Lovelace dashboard card.
 
 ## Features
 
@@ -17,17 +17,17 @@ A custom integration for [Home Assistant](https://www.home-assistant.io/) to man
 - Choose a Material Design Icon for each routine.
 - Optionally show a routine's calculated end time on the dashboard card.
 - Retrieve due routines, upcoming routines, and a projected schedule through Home Assistant actions.
-- Synchronize routine events with a selected Nextcloud calendar.
+- Synchronize routine events with a selected CalDAV calendar.
 - Automatically synchronize after routine changes and once daily at 03:00 (Home Assistant local time).
 - Store routine data in Home Assistant's built-in storage.
 
 ## Requirements
 
 - A supported Home Assistant installation with custom integrations enabled.
-- A Nextcloud server with at least one calendar.
-- A dedicated Nextcloud app password is recommended.
-- Home Assistant must be able to reach the Nextcloud CalDAV endpoint.
-- The Nextcloud server must present a TLS certificate trusted by the Home Assistant host.
+- A CalDAV-compatible calendar server with at least one calendar.
+- An app-specific password is recommended when supported by your provider.
+- Home Assistant must be able to reach your provider's CalDAV endpoint.
+- The CalDAV server must present a TLS certificate trusted by the Home Assistant host.
 
 ## Installation
 
@@ -68,20 +68,22 @@ git clone https://github.com/FerdiFuchs64/home-assistant-routine-manager.git /co
 
 Restart Home Assistant.
 
-### 2. Configure Nextcloud
+### 2. Configure your CalDAV provider
 
 1. Open **Settings → Devices & services → Add integration**.
 2. Search for **Routine Manager**.
-3. Enter your Nextcloud CalDAV URL, username, and app password.
+3. Enter your provider's CalDAV URL, username, and password or app-specific password.
 4. Select the calendar that should receive routine events.
 
-A typical CalDAV base URL looks like this:
+A CalDAV URL is provider-specific. For example, a Nextcloud server commonly uses:
 
 ```text
-https://nextcloud.example.com/remote.php/dav/
+https://your-server.example.com/remote.php/dav/
 ```
 
 Use your own server address. Do not put credentials or private server details into the repository.
+
+**Provider compatibility:** The integration currently uses CalDAV with HTTP Basic authentication. It works with providers that expose a compatible CalDAV endpoint and accept a username/password or app-specific password. Providers that require an OAuth-only login flow are not supported by this version. Nextcloud is one possible provider, not a requirement.
 
 **TLS certificate verification is enabled.** Use a valid certificate whose issuing CA is trusted by Home Assistant. Self-signed or otherwise untrusted certificates will cause the connection to fail; do not disable certificate verification on an internet-facing connection.
 
@@ -238,7 +240,7 @@ response_variable: sync_result
 ## Data and privacy
 
 - Routine data is stored locally in Home Assistant's `.storage` directory.
-- Nextcloud credentials are entered through Home Assistant's config flow and are not hard-coded in this repository.
+- CalDAV credentials are entered through Home Assistant's config flow and are not hard-coded in this repository.
 - Use a dedicated app password and revoke it if you suspect it has been exposed.
 - Do not publish Home Assistant backups, `.storage` files, logs, database exports, or screenshots containing personal information.
 
@@ -268,10 +270,10 @@ response_variable: sync_result
 - Check that `manifest.json` is valid JSON.
 - Restart Home Assistant and inspect its logs.
 
-**Nextcloud connection fails**
+**CalDAV connection fails**
 
-- Verify the CalDAV URL, username, and app password.
-- Confirm that Home Assistant can reach the server.
+- Verify the CalDAV URL, username, and password or app-specific password.
+- Confirm that Home Assistant can reach the CalDAV server.
 - Check that the server uses a valid TLS certificate trusted by Home Assistant.
 
 **The dashboard card is not found**
