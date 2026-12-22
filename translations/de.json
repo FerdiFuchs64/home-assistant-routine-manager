@@ -3,11 +3,12 @@
     "step": {
       "user": {
         "title": "CalDAV-Konto verbinden",
-        "description": "Gib die Zugangsdaten deines CalDAV-Anbieters ein.",
+        "description": "Gib die Zugangsdaten deines CalDAV-Anbieters ein. Bei einem selbst signierten Zertifikat kannst du die Zertifikatsprüfung deaktivieren, wenn du dem Server vertraust.",
         "data": {
           "url": "CalDAV-Adresse",
           "username": "Benutzername",
-          "password": "Passwort oder App-Passwort"
+          "password": "Passwort oder App-Passwort",
+          "verify_ssl": "SSL-Zertifikat überprüfen"
         }
       },
       "calendar": {
