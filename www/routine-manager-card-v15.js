@@ -181,28 +181,28 @@ class RoutineManagerCard extends HTMLElement {
       '<div class="card-actions"><ha-button class="add-row" id="add" appearance="plain" variant="neutral"><ha-icon icon="mdi:plus" slot="start"></ha-icon>Routine hinzufügen</ha-button></div>' +
       '</ha-card>' +
       '<style>' +
-      ':host{display:block;color:var(--primary-text-color)}' +
-      'ha-card{height:100%;display:flex;flex-direction:column;justify-content:space-between}' +
-      '.card-content{padding:var(--ha-space-4)}' +
-      '.card-toolbar{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin-bottom:var(--ha-space-2)}' +
-      '.summary{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ha-space-3);color:var(--secondary-text-color);font-size:var(--ha-font-size-s);line-height:var(--ha-line-height-normal)}' +
+      ':host{display:block;min-width:0;max-width:100%;color:var(--primary-text-color);container-type:inline-size}' +
+      'ha-card{height:100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}' +
+      '.card-content{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:var(--ha-space-4);overflow:hidden}' +
+      '.card-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;min-width:0;min-height:40px;margin-bottom:var(--ha-space-2)}' +
+      '.summary{display:flex;align-items:center;flex:1 1 180px;min-width:0;flex-wrap:wrap;gap:var(--ha-space-3);color:var(--secondary-text-color);font-size:var(--ha-font-size-s);line-height:var(--ha-line-height-normal);overflow-wrap:anywhere}' +
       '.summary-overdue{color:var(--error-color)}' +
-      '.header-tools{display:flex;align-items:center;gap:0;margin-inline-end:-8px}' +
+      '.header-tools{display:flex;align-items:center;flex:0 0 auto;gap:0;margin-inline-end:-8px}' +
       '.routine-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--entities-card-row-gap,var(--card-row-gap,8px))}' +
-      '.routine-row{display:flex;align-items:center;width:100%;min-height:56px;box-sizing:border-box;padding:0;gap:0;overflow:clip visible}' +
+      '.routine-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;width:100%;min-width:0;max-width:100%;min-height:56px;box-sizing:border-box;padding:0;gap:0;overflow:hidden}' +
       '.routine-badge{flex:0 0 40px;width:40px;height:40px}' +
-      '.routine-info{padding-inline-start:16px;padding-inline-end:8px;flex:1 1 30%;min-width:0;display:flex;flex-direction:column;justify-content:center}' +
+      '.routine-info{padding-inline-start:16px;padding-inline-end:8px;min-width:0;width:100%;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden}' +
       '.routine-name{font-size:var(--ha-font-size-m);font-weight:var(--ha-font-weight-medium);line-height:var(--ha-line-height-normal);color:var(--primary-text-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.secondary,.tertiary{font-size:var(--ha-font-size-s);line-height:var(--ha-line-height-normal);color:var(--secondary-text-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.tertiary.overdue{color:var(--error-color)}.tertiary.due_today{color:var(--warning-color,var(--primary-color))}' +
-      '.row-actions{display:flex;align-items:center;gap:0;flex:0 0 auto}' +
+      '.row-actions{display:flex;align-items:center;justify-content:flex-end;min-width:0;gap:0;flex:0 0 auto}' +
       '.row-button{--ha-icon-button-size:40px;color:var(--secondary-text-color)}.row-button.complete{color:var(--success-color,var(--primary-color))}' +
       '.empty{display:flex;align-items:center;justify-content:center;gap:12px;padding:var(--ha-space-5) 8px;color:var(--secondary-text-color)}' +
       '.empty ha-icon{--mdc-icon-size:24px}' +
-      '.card-actions{display:flex;align-items:center;min-height:48px}' +
-      '.add-row{--ha-button-justify-content:flex-start;font-weight:var(--ha-font-weight-medium)}' +
+      '.card-actions{display:flex;align-items:center;min-width:0;max-width:100%;min-height:48px;overflow:hidden}' +
+      '.add-row{--ha-button-justify-content:flex-start;max-width:100%;min-width:0;font-weight:var(--ha-font-weight-medium)}' +
       '#rm-message:empty{display:none}.message{padding:8px 0;color:var(--success-color);font-size:var(--ha-font-size-s)}.message.error{color:var(--error-color)}' +
-      '@media(max-width:520px){.card-content{padding:12px}.summary{gap:8px}.routine-row{gap:0}.routine-info{padding-inline-start:12px;padding-inline-end:4px}.row-button{--ha-icon-button-size:36px}.row-actions{gap:0}.routine-name{font-size:var(--ha-font-size-m)}.secondary,.tertiary{font-size:var(--ha-font-size-xs)}}' +
+      '@container (max-width:420px){.card-content{padding:12px}.summary{gap:8px;flex-basis:150px}.routine-row{grid-template-columns:36px minmax(0,1fr) auto}.routine-badge{width:36px;height:36px;flex-basis:36px}.routine-info{padding-inline-start:8px;padding-inline-end:2px}.row-button{--ha-icon-button-size:32px}.row-actions{gap:0}.routine-name{font-size:var(--ha-font-size-m)}.secondary,.tertiary{font-size:var(--ha-font-size-xs)}}@container (max-width:340px){.card-content{padding:8px}.routine-row{grid-template-columns:32px minmax(0,1fr) auto}.routine-badge{width:32px;height:32px;flex-basis:32px}.routine-info{padding-inline-start:6px;padding-inline-end:0}.row-button{--ha-icon-button-size:28px}.summary{font-size:var(--ha-font-size-xs)}}' +
       '</style></ha-card>'; 
     const nativeCard = this.querySelector("ha-card");
     nativeCard.header = this.config.title;
