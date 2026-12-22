@@ -90,7 +90,7 @@ Use your own server address. Do not put credentials or private server details in
 
 ### 3. Add the Lovelace card
 
-The JavaScript card is bundled with the integration. When Routine Manager is set up, Home Assistant serves and loads it automatically. No manual copy to `/config/www` and no manual resource entry are required.
+The JavaScript card is bundled with the integration. When Routine Manager is set up, Home Assistant serves and loads it automatically on frontend pages. It is intentionally registered as an integration frontend module rather than as a separate entry in **Settings → Dashboards → Resources**. No manual copy to `/config/www` and no manual resource entry are required.
 
 To add it to a dashboard:
 
