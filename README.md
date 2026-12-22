@@ -96,8 +96,8 @@ To add it to a dashboard:
 
 1. Open your dashboard and choose **Edit dashboard**.
 2. Select **Add card**.
-3. Find **Routine Manager** under the custom cards (or choose **Manual** if your frontend does not show the picker entry).
-4. Add and save the card.
+3. Find **Routine Manager** under the custom cards. The picker shows a live preview of the actual card.
+4. Select it to add a working card, then save. The visual card editor lets you change the title and display options.
 
 Example YAML for the manual editor:
 
@@ -119,6 +119,7 @@ Update Routine Manager through HACS (or pull the latest repository files if inst
 | `type` | string | required | `custom:routine-manager-card` |
 | `title` | string | `Routinen` | Card heading |
 | `show_inactive` | boolean | `false` | Include inactive routines |
+| `show_end_time` | boolean | `false` | Show each routine's end time |
 
 ## Available Home Assistant actions
 
