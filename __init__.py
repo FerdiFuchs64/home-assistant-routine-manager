@@ -15,7 +15,7 @@ from homeassistant.core import (
     ServiceCall,
     SupportsResponse,
 )
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
@@ -27,8 +27,9 @@ from .caldav_sync import sync_routines
 
 _LOGGER = logging.getLogger(__name__)
 
-CARD_URL = "/routine_manager/routine-manager-card-v15.js"
-CARD_PATH = Path(__file__).parent / "www" / "routine-manager-card-v15.js"
+CARD_STATIC_URL = "/routine_manager"
+CARD_URL = "/routine_manager/routine-manager-card-v15.js?v=1.1.0"
+CARD_PATH = Path(__file__).parent / "www"
 CARD_STATIC_REGISTERED = f"{DOMAIN}_card_static_registered"
 
 
@@ -135,7 +136,7 @@ async def async_setup(hass: HomeAssistant, config: dict):
     """Serve the bundled Lovelace card JavaScript."""
     if not hass.data.get(CARD_STATIC_REGISTERED):
         await hass.http.async_register_static_paths([
-            StaticPathConfig(CARD_URL, str(CARD_PATH), False)
+            StaticPathConfig(CARD_STATIC_URL, str(CARD_PATH), False)
         ])
         hass.data[CARD_STATIC_REGISTERED] = True
     return True
@@ -578,7 +579,11 @@ async def async_unload_entry(
 
     hass.data[DOMAIN].pop(entry.entry_id, None)
 
-    if not hass.config_entries.async_entries(DOMAIN):
+    if not any(
+        other.state is ConfigEntryState.LOADED
+        for other in hass.config_entries.async_entries(DOMAIN)
+        if other.entry_id != entry.entry_id
+    ):
         remove_extra_js_url(hass, CARD_URL)
 
     return True
