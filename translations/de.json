@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Nextcloud verbinden",
-        "description": "Gib deine Nextcloud-Zugangsdaten ein.",
+        "title": "CalDAV-Konto verbinden",
+        "description": "Gib die Zugangsdaten deines CalDAV-Anbieters ein.",
         "data": {
           "url": "CalDAV-Adresse",
           "username": "Benutzername",
@@ -61,8 +61,8 @@
       "description": "Markiert eine fällige Routine als erledigt und berechnet den nächsten Termin."
     },
     "sync_calendar": {
-      "name": "Mit Nextcloud-Kalender synchronisieren",
-      "description": "Synchronisiert die Routinen mit dem ausgewählten Nextcloud-Kalender."
+      "name": "Mit CalDAV-Kalender synchronisieren",
+      "description": "Synchronisiert die Routinen mit dem ausgewählten CalDAV-Kalender."
     }
   }
 }
