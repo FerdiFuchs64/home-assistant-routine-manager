@@ -14,7 +14,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 
-def get_calendars(url, username, password):
+def get_calendars(url, username, password, verify_ssl=True):
     """Connect to a CalDAV server and retrieve calendars."""
 
     client = DAVClient(
@@ -24,6 +24,7 @@ def get_calendars(url, username, password):
         timeout=15,
         ssl_verify_cert=True,
         auth_type="basic",
+        ssl_verify_cert=verify_ssl,
     )
 
     try:
@@ -74,6 +75,7 @@ class RoutineManagerConfigFlow(
                     user_input["url"],
                     user_input["username"],
                     user_input["password"],
+                    user_input.get("verify_ssl", True),
                 )
 
                 if not calendars:
@@ -98,6 +100,7 @@ class RoutineManagerConfigFlow(
             vol.Required("username"): str,
 
             vol.Required("password"): str,
+            vol.Optional("verify_ssl", default=True): bool,
         })
 
         return self.async_show_form(
