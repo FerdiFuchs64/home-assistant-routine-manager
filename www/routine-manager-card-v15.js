@@ -1,5 +1,23 @@
 /* Routine Manager Lovelace Card – native Home Assistant style */
 class RoutineManagerCard extends HTMLElement {
+  static getStubConfig() {
+    return { title: "Routinen", show_inactive: false, show_end_time: false };
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        { name: "title", selector: { text: {} } },
+        { name: "show_inactive", selector: { boolean: {} } },
+        { name: "show_end_time", selector: { boolean: {} } }
+      ]
+    };
+  }
+
+  getGridOptions() {
+    return { columns: 12, rows: 4, min_rows: 3 };
+  }
+
   setConfig(config) {
     this.config = { title: "Routinen", show_inactive: false, show_end_time: false, ...config };
     this._loaded = false;
@@ -359,8 +377,12 @@ if (!customElements.get("routine-manager-card")) {
   customElements.define("routine-manager-card", RoutineManagerCard);
 }
 window.customCards = window.customCards || [];
-window.customCards.push({
-  type: "routine-manager-card",
-  name: "Routine Manager",
-  description: "Verwalte wiederkehrende Routinen im Home-Assistant-Stil."
-});
+if (!window.customCards.some(card => card.type === "routine-manager-card")) {
+  window.customCards.push({
+    type: "routine-manager-card",
+    name: "Routine Manager",
+    description: "Verwalte wiederkehrende Routinen im Home-Assistant-Stil.",
+    preview: true,
+    documentationURL: "https://github.com/FerdiFuchs64/home-assistant-routine-manager"
+  });
+}
