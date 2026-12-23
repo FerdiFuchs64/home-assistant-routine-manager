@@ -2,48 +2,33 @@ import logging
 
 import voluptuous as vol
 
-from caldav import DAVClient
-
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers import selector
 
+from .caldav_client import caldav_client
 from .const import DOMAIN
 
 
 _LOGGER = logging.getLogger(__name__)
 
 
-
-def get_calendars(url, username, password, verify_ssl=True):
+def get_calendars(connection):
     """Connect to a CalDAV server and retrieve calendars."""
 
-    client = DAVClient(
-        url=url,
-        username=username,
-        password=password,
-        timeout=15,
-        auth_type="basic",
-        ssl_verify_cert=verify_ssl,
-    )
-
-    try:
+    result = []
+    with caldav_client(connection, timeout=15) as client:
         principal = client.principal()
         calendars = principal.get_calendars()
 
-        result = []
-
         for calendar in calendars:
             name = calendar.get_display_name()
-
             result.append({
                 "name": name or "Unbenannter Kalender",
                 "url": str(calendar.url),
             })
 
-        return result
-
-    finally:
-        client.close()
+    return result
 
 
 class RoutineManagerConfigFlow(
@@ -67,39 +52,49 @@ class RoutineManagerConfigFlow(
         errors = {}
 
         if user_input is not None:
+            if (
+                user_input.get("auth_type") in ("basic", "digest")
+                and not user_input.get("username", "").strip()
+            ):
+                errors["base"] = "missing_username"
+            else:
+                try:
+                    calendars = await self.hass.async_add_executor_job(
+                        get_calendars,
+                        user_input,
+                    )
 
-            try:
-                calendars = await self.hass.async_add_executor_job(
-                    get_calendars,
-                    user_input["url"],
-                    user_input["username"],
-                    user_input["password"],
-                    user_input.get("verify_ssl", True),
-                )
+                    if not calendars:
+                        errors["base"] = "no_calendars"
+                    else:
+                        self._data = user_input
+                        self._calendars = calendars
+                        return await self.async_step_calendar()
 
-                if not calendars:
-                    errors["base"] = "no_calendars"
-
-                else:
-                    self._data = user_input
-                    self._calendars = calendars
-
-                    return await self.async_step_calendar()
-
-            except Exception as err:
-                _LOGGER.exception(
-                    "CalDAV-Verbindung fehlgeschlagen: %s",
-                    err
-                )
-                errors["base"] = "cannot_connect"
+                except Exception as err:
+                    _LOGGER.exception(
+                        "CalDAV-Verbindung fehlgeschlagen: %s",
+                        err
+                    )
+                    errors["base"] = "cannot_connect"
 
         schema = vol.Schema({
-            vol.Required("url"): str,
-
-            vol.Required("username"): str,
-
+            vol.Optional("url", default=""): str,
+            vol.Optional("username", default=""): str,
             vol.Required("password"): str,
+            vol.Optional(
+                "auth_type",
+                default="auto",
+            ): vol.In({
+                "auto": "Automatisch erkennen",
+                "basic": "Basic",
+                "digest": "Digest",
+                "bearer": "Bearer-Token",
+            }),
             vol.Optional("verify_ssl", default=True): bool,
+            vol.Optional("ca_cert", default=""): selector.TextSelector(
+                selector.TextSelectorConfig(multiline=True)
+            ),
         })
 
         return self.async_show_form(
@@ -114,7 +109,6 @@ class RoutineManagerConfigFlow(
     ) -> FlowResult:
 
         if user_input is not None:
-
             calendar = next(
                 (
                     c for c in self._calendars
