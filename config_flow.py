@@ -80,7 +80,12 @@ class RoutineManagerConfigFlow(
                     errors["base"] = "cannot_connect"
 
         schema = vol.Schema({
-            vol.Optional("url", default=""): str,
+            vol.Optional("url", default=""): selector.TextSelector(
+                selector.TextSelectorConfig(
+                    type=selector.TextSelectorType.URL,
+                    autocomplete="url",
+                )
+            ),
             vol.Optional("username", default=""): str,
             vol.Required("password"): str,
             vol.Optional(
