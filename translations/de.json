@@ -3,12 +3,14 @@
     "step": {
       "user": {
         "title": "CalDAV-Konto verbinden",
-        "description": "Gib die Zugangsdaten deines CalDAV-Anbieters ein. Bei einem selbst signierten Zertifikat kannst du die Zertifikatsprüfung deaktivieren, wenn du dem Server vertraust.",
+        "description": "Du kannst eine vollständige CalDAV-URL, eine Server-Domain oder eine E-Mail-Adresse zur automatischen CalDAV-Erkennung eingeben. Die Authentifizierung wird automatisch ausgehandelt oder kann festgelegt werden. Bei privaten Zertifizierungsstellen kannst du das CA-Zertifikat als PEM einfügen.",
         "data": {
-          "url": "CalDAV-Adresse",
-          "username": "Benutzername",
-          "password": "Passwort oder App-Passwort",
-          "verify_ssl": "SSL-Zertifikat überprüfen"
+          "url": "CalDAV-URL, Domain oder E-Mail-Adresse (optional bei E-Mail-Benutzername)",
+          "username": "Benutzername (bei Basic/Digest erforderlich)",
+          "password": "Passwort, App-Passwort oder Bearer-Token",
+          "auth_type": "Authentifizierungsverfahren",
+          "verify_ssl": "TLS-Zertifikat überprüfen",
+          "ca_cert": "Eigenes CA-Zertifikat (PEM, optional)"
         }
       },
       "calendar": {
@@ -20,9 +22,10 @@
       }
     },
     "error": {
-      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe Adresse und Zugangsdaten.",
+      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe Serveradresse, Zugangsdaten, Authentifizierung und Zertifikat.",
       "no_calendars": "Es wurden keine Kalender gefunden.",
-      "invalid_calendar": "Ungültiger Kalender."
+      "invalid_calendar": "Ungültiger Kalender.",
+      "missing_username": "Für Basic- oder Digest-Authentifizierung ist ein Benutzername erforderlich."
     },
     "abort": {
       "already_configured": "Der Routine Manager ist bereits eingerichtet."
