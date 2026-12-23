@@ -398,7 +398,7 @@ if (!window.customCards.some(card => card.type === "routine-manager-card")) {
     type: "routine-manager-card",
     name: "Routine Manager",
     description: "Verwalte wiederkehrende Routinen im Home-Assistant-Stil.",
-    preview: true,
+    preview: false,
     documentationURL: "https://github.com/FerdiFuchs64/home-assistant-routine-manager"
   });
 }
