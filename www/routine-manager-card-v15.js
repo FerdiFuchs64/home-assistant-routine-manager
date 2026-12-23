@@ -251,7 +251,7 @@ class RoutineManagerCard extends HTMLElement {
       name: "Name", category: "Kategorie", interval_days: "Wiederholung (Tage)",
       start_date: "Nächste Fälligkeit", time: "Uhrzeit", duration_minutes: "Dauer (Minuten)",
       icon: "Symbol für diese Routine", show_end_time: "Endzeit in der Karte anzeigen",
-      reminder_enabled: "Kalendererinnerung aktivieren", reminder_minutes: "Erinnerung vorher (Minuten)"
+      reminder_enabled: "Vorab-Erinnerung aktivieren", reminder_minutes: "Erinnerung vorher (Minuten)"
     };
     const schema = [
       { name: "name", selector: { text: {} }, required: true },
