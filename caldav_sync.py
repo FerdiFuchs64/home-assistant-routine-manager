@@ -1,8 +1,9 @@
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from caldav import DAVClient
 from icalendar import Alarm, Calendar, Event
+
+from .caldav_client import caldav_client
 
 
 def _build_event(
@@ -72,19 +73,10 @@ def sync_routines(
 ):
     """Create or update timed routine events on the configured CalDAV server."""
 
-    client = DAVClient(
-        url=connection["url"],
-        username=connection["username"],
-        password=connection["password"],
-        timeout=30,
-        ssl_verify_cert=connection.get("verify_ssl", True),
-        auth_type="basic",
-    )
-
     created = 0
     updated = 0
 
-    try:
+    with caldav_client(connection, timeout=30) as client:
         calendar = client.calendar(
             url=connection["calendar_url"]
         )
@@ -170,12 +162,9 @@ def sync_routines(
                 event.delete()
                 deleted += 1
 
-        return {
-            "created": created,
-            "updated": updated,
-            "deleted": deleted,
-            "total": created + updated,
-        }
-
-    finally:
-        client.close()
+    return {
+        "created": created,
+        "updated": updated,
+        "deleted": deleted,
+        "total": created + updated,
+    }
