@@ -13,7 +13,8 @@ A custom integration for [Home Assistant](https://www.home-assistant.io/) to man
 - Set a recurrence interval in days and track the next due date.
 - See whether a routine is upcoming, due today, overdue, or inactive.
 - Complete a routine early with confirmation.
-- Configure a start time, duration, and optional calendar reminder.
+- Configure a start time, duration, and optional advance reminder.
+- Send native Home Assistant app notifications when a routine becomes due and, optionally, a configurable number of minutes beforehand. Notifications use Home Assistant's global `notify.notify` service.
 - Choose a Material Design Icon for each routine.
 - Optionally show a routine's calculated end time on the dashboard card.
 - Retrieve due routines, upcoming routines, and a projected schedule through Home Assistant actions.
@@ -58,6 +59,7 @@ Copy these files and folders from the repository into `/config/custom_components
 - `config_flow.py`
 - `const.py`
 - `manifest.json`
+- `notifications.py`
 - `storage.py`
 - `translations/`
 
@@ -144,7 +146,7 @@ data:
 
 Required fields: `name`, `interval_days`, and `start_date`.
 
-Optional fields include `category`, `time`, `duration_minutes`, `reminder_enabled`, `reminder_minutes`, `icon`, and `show_end_time`.
+Optional fields include `category`, `time`, `duration_minutes`, `reminder_enabled`, `reminder_minutes`, `icon`, and `show_end_time`. The reminder fields also control native Home Assistant advance notifications; the due notification is always sent.
 
 ### Get all routines
 
@@ -222,7 +224,7 @@ response_variable: sync_result
 
 - Routine events are generated for the next 90 days by default.
 - Each event uses the routine's configured start time and duration.
-- Optional display alarms are included in iCalendar events.
+- Optional display alarms are included in iCalendar events. Independently, native Home Assistant notifications are sent through `notify.notify`: one when the routine is due and an optional advance reminder.
 - The Home Assistant configured time zone is used.
 - Changes are synchronized after routine creation, editing, completion, and deletion.
 - A daily synchronization runs at 03:00 Home Assistant local time.
@@ -247,6 +249,7 @@ response_variable: sync_result
 ├── config_flow.py
 ├── const.py
 ├── manifest.json
+├── notifications.py
 ├── storage.py
 ├── translations/
 │   └── de.json
