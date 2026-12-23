@@ -18,6 +18,7 @@ from homeassistant.core import (
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_time_change
+from .notifications import RoutineNotificationScheduler
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
@@ -190,7 +191,11 @@ async def async_setup_entry(
     storage = RoutineStorage(hass)
     await storage.async_load()
 
+    notification_scheduler = RoutineNotificationScheduler(hass, storage)
+    await notification_scheduler.async_start()
+
     hass.data.setdefault(DOMAIN, {})
+    hass.data[DOMAIN][f"{entry.entry_id}_notifications"] = notification_scheduler
     hass.data[DOMAIN][entry.entry_id] = storage
 
     async def _async_sync_calendar(days=90):
@@ -237,8 +242,7 @@ async def async_setup_entry(
             ) from err
 
         routine = {
-            "id": str(uuid4()),
-            "name": call.data["name"],
+            "id": str(uuid4()),            "name": call.data["name"],
             "category": call.data["category"],
             "interval_days": call.data["interval_days"],
             "start_date": start_date.isoformat(),
@@ -256,6 +260,7 @@ async def async_setup_entry(
         }
 
         await storage.add_routine(routine)
+        await notification_scheduler.async_reschedule()
         sync_result = await _async_sync_calendar()
 
         return {
@@ -275,6 +280,7 @@ async def async_setup_entry(
                 "Routine wurde nicht gefunden"
             )
 
+        await notification_scheduler.async_reschedule()
         sync_result = await _async_sync_calendar()
 
         return {
@@ -324,6 +330,7 @@ async def async_setup_entry(
             r for r in storage.get_routines()
             if r["id"] == call.data["routine_id"]
         )
+        await notification_scheduler.async_reschedule()
         sync_result = await _async_sync_calendar()
 
         return {
@@ -477,8 +484,7 @@ async def async_setup_entry(
         next_due = date.fromisoformat(routine["next_due"])
 
         if next_due > today and not call.data["force"]:
-            raise HomeAssistantError(
-                "Diese Routine ist noch nicht fällig. "
+            raise HomeAssistantError(                "Diese Routine ist noch nicht fällig. "
                 "Verwende force: true für eine vorzeitige Erledigung."
             )
 
@@ -510,6 +516,7 @@ async def async_setup_entry(
             r for r in storage.get_routines()
             if r["id"] == routine_id
         )
+        await notification_scheduler.async_reschedule()
         sync_result = await _async_sync_calendar()
 
         return {
@@ -607,6 +614,12 @@ async def async_unload_entry(
         "sync_calendar",
     ):
         hass.services.async_remove(DOMAIN, name)
+
+    notification_scheduler = hass.data[DOMAIN].pop(
+        f"{entry.entry_id}_notifications", None
+    )
+    if notification_scheduler:
+        await notification_scheduler.async_stop()
 
     unsubscribe_sync = hass.data[DOMAIN].pop(
         f"{entry.entry_id}_sync_unsub", None
