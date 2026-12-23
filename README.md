@@ -5,7 +5,7 @@
 
 [![Add repository to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FerdiFuchs64&repository=home-assistant-routine-manager&category=integration)
 
-A custom integration for [Home Assistant](https://www.home-assistant.io/) to manage recurring household routines and optionally synchronize their scheduled occurrences with any compatible CalDAV calendar server. The repository also includes a Lovelace dashboard card.
+A custom integration for [Home Assistant](https://www.home-assistant.io/) to manage recurring household routines and optionally synchronize their scheduled occurrences with compatible CalDAV calendar servers. The repository also includes a Lovelace dashboard card.
 
 ## Features
 
@@ -26,9 +26,8 @@ A custom integration for [Home Assistant](https://www.home-assistant.io/) to man
 - Home Assistant 2026.3 or newer (for local integration branding).
 - A supported Home Assistant installation with custom integrations enabled.
 - A CalDAV-compatible calendar server with at least one calendar.
-- An app-specific password is recommended when supported by your provider.
-- Home Assistant must be able to reach your provider's CalDAV endpoint.
-- The CalDAV server must present a TLS certificate trusted by the Home Assistant host.
+- Home Assistant must be able to reach the provider's CalDAV endpoint.
+- Authentication credentials supported by the provider (for example, an app password or bearer token).
 
 ## Installation
 
@@ -54,6 +53,7 @@ mkdir -p /config/custom_components/routine_manager
 Copy these files and folders from the repository into `/config/custom_components/routine_manager/`:
 
 - `__init__.py`
+- `caldav_client.py`
 - `caldav_sync.py`
 - `config_flow.py`
 - `const.py`
@@ -73,8 +73,10 @@ Restart Home Assistant.
 
 1. Open **Settings → Devices & services → Add integration**.
 2. Search for **Routine Manager**.
-3. Enter your provider's CalDAV URL, username, and password or app-specific password.
-4. Select the calendar that should receive routine events.
+3. Enter a full CalDAV URL, a server domain, or an email address for automatic CalDAV discovery.
+4. Choose automatic authentication or explicitly select Basic, Digest, or Bearer authentication.
+5. Enter the required credentials and optionally provide a custom CA certificate in PEM format.
+6. Select the calendar that should receive routine events.
 
 A CalDAV URL is provider-specific. For example, a Nextcloud server commonly uses:
 
@@ -82,13 +84,13 @@ A CalDAV URL is provider-specific. For example, a Nextcloud server commonly uses
 https://your-server.example.com/remote.php/dav/
 ```
 
-Use your own server address. Do not put credentials or private server details into the repository.
+If your provider supports RFC 6764 service discovery, you can often enter its domain or email address instead of the full CalDAV endpoint. Discovery depends on the provider publishing the required DNS records.
 
-**Provider compatibility:** The integration currently uses CalDAV with HTTP Basic authentication. It works with providers that expose a compatible CalDAV endpoint and accept a username/password or app-specific password. Providers that require an OAuth-only login flow are not supported by this version. Nextcloud is one possible provider, not a requirement.
+**Provider compatibility:** Routine Manager is designed for CalDAV rather than for one specific provider. It uses the CalDAV library's server discovery and compatibility handling and supports automatic authentication negotiation as well as Basic, Digest, and Bearer authentication. It can therefore work with many standards-compatible servers, including Nextcloud, iCloud, Radicale, Baïkal, and other CalDAV implementations, provided their authentication method is supported. Provider-specific OAuth2-only flows, interactive browser sign-in, and token renewal are not implemented universally and may require a dedicated integration.
 
-**TLS certificate verification is enabled.** Use a valid certificate whose issuing CA is trusted by Home Assistant. Self-signed or otherwise untrusted certificates will cause the connection to fail; do not disable certificate verification on an internet-facing connection.
+**TLS certificates:** Certificate verification is enabled by default. Servers using a private certificate authority can be configured by pasting the CA certificate or CA bundle in PEM format. The certificate is written to a temporary file only while a connection is active and is removed afterwards. Disabling certificate verification is available as a fallback for trusted test or local environments, but weakens connection security and should not be used for internet-facing servers.
 
-### 3. Add the Lovelace card
+## 3. Add the Lovelace card
 
 The JavaScript card is bundled with the integration. When Routine Manager is set up, Home Assistant serves and loads it automatically on frontend pages. It is intentionally registered as an integration frontend module rather than as a separate entry in **Settings → Dashboards → Resources**. No manual copy to `/config/www` and no manual resource entry are required.
 
@@ -230,7 +232,8 @@ response_variable: sync_result
 ## Data and privacy
 
 - Routine data is stored locally in Home Assistant's `.storage` directory.
-- CalDAV credentials are entered through Home Assistant's config flow and are not hard-coded in this repository.
+- CalDAV credentials and custom CA certificate text are stored in the Home Assistant config entry.
+- Custom CA certificate files are temporary and removed after each connection.
 - Use a dedicated app password and revoke it if you suspect it has been exposed.
 - Do not publish Home Assistant backups, `.storage` files, logs, database exports, or screenshots containing personal information.
 
@@ -239,6 +242,7 @@ response_variable: sync_result
 ```text
 .
 ├── __init__.py
+├── caldav_client.py
 ├── caldav_sync.py
 ├── config_flow.py
 ├── const.py
@@ -249,7 +253,7 @@ response_variable: sync_result
 ├── www/
 │   └── routine-manager-card-v15.js
 ├── LICENSE
-└── README.md
+└── SECURITY.md
 ```
 
 ## Troubleshooting
@@ -262,9 +266,11 @@ response_variable: sync_result
 
 **CalDAV connection fails**
 
-- Verify the CalDAV URL, username, and password or app-specific password.
+- Verify the server URL, domain, or email address and the credentials.
+- Check whether the provider requires an app password or bearer token.
 - Confirm that Home Assistant can reach the CalDAV server.
-- Check that the server uses a valid TLS certificate trusted by Home Assistant.
+- For private certificate authorities, provide the CA certificate in PEM format.
+- Check the Home Assistant log for the underlying connection error.
 
 **The dashboard card is not found**
 
