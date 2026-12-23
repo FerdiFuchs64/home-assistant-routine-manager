@@ -2,7 +2,6 @@ import logging
 
 import voluptuous as vol
 
-from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
@@ -85,12 +84,17 @@ class RoutineManagerConfigFlow(
             vol.Optional(
                 "auth_type",
                 default="auto",
-            ): vol.In({
-                "auto": "Automatisch erkennen",
-                "basic": "Basic",
-                "digest": "Digest",
-                "bearer": "Bearer-Token",
-            }),
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        {"value": "auto", "label": "Automatisch erkennen"},
+                        {"value": "basic", "label": "Basic"},
+                        {"value": "digest", "label": "Digest"},
+                        {"value": "bearer", "label": "Bearer-Token"},
+                    ],
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
             vol.Optional("verify_ssl", default=True): bool,
             vol.Optional("ca_cert", default=""): selector.TextSelector(
                 selector.TextSelectorConfig(multiline=True)
