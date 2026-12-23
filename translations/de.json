@@ -11,6 +11,13 @@
           "auth_type": "Authentifizierungsverfahren",
           "verify_ssl": "TLS-Zertifikat überprüfen",
           "ca_cert": "Eigenes CA-Zertifikat (PEM, optional)"
+        },
+        "data_description": {
+          "url": "Eine vollständige URL oder nur die Domain eingeben. Alternativ kann die E-Mail-Adresse als Benutzername für die automatische Erkennung verwendet werden.",
+          "auth_type": "Automatisch versucht die vom Server angebotene Authentifizierung auszuhandeln.",
+          "password": "Bei Bearer-Authentifizierung hier den Token einfügen.",
+          "verify_ssl": "Aus Sicherheitsgründen aktiviert lassen. Nur bei vertrauenswürdigen lokalen Testservern deaktivieren.",
+          "ca_cert": "PEM-kodiertes CA-Zertifikat oder CA-Bundle. Wird nur verwendet, wenn die Zertifikatsprüfung aktiviert ist."
         }
       },
       "calendar": {
