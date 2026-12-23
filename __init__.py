@@ -65,7 +65,12 @@ async def async_register_card_resource(hass: HomeAssistant) -> None:
 
 
 
-TIME_SCHEMA = vol.Match(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+# Home Assistant's time selector may return HH:MM:SS even when seconds are hidden.
+# Accept both formats and normalize to HH:MM for storage and CalDAV.
+TIME_SCHEMA = vol.All(
+    vol.Match(r"^(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?$"),
+    lambda value: value[:5],
+)
 
 CREATE_SCHEMA = vol.Schema({
     vol.Required("name"): str,
