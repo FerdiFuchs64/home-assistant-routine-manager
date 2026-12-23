@@ -68,13 +68,14 @@ class RoutineNotificationScheduler:
             if current_token != token or routine.get(marker) == token:
                 return
             name = routine.get("name", "Routine")
+            scheduled_time = time.fromisoformat(routine.get("time", "09:00")).strftime("%H:%M")
             if kind == "reminder":
                 minutes = int(routine.get("reminder_minutes", 30))
-                message = f"In {minutes} Minuten ist „{name}“ fällig."
+                message = f"{name} ist um {scheduled_time} fällig (in {minutes} Minuten)."
             else:
-                message = f"„{name}“ ist jetzt fällig."
+                message = f"{name} ist um {scheduled_time} fällig."
             try:
-                await self.hass.services.async_call("notify", "notify", {"title": "Routine Manager", "message": message}, blocking=True)
+                await self.hass.services.async_call("notify", "notify", {"title": name, "message": message}, blocking=True)
             except Exception:
                 _LOGGER.exception("Home Assistant notification failed for routine %s", name)
                 return
