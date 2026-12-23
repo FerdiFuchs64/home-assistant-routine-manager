@@ -1,7 +1,7 @@
 {
   "domain": "routine_manager",
   "name": "Routine Manager",
-  "version": "1.1.9",
+  "version": "1.2.0",
   "documentation": "https://github.com/FerdiFuchs64/home-assistant-routine-manager",
   "issue_tracker": "https://github.com/FerdiFuchs64/home-assistant-routine-manager/issues",
   "codeowners": [
