@@ -28,7 +28,7 @@ from .caldav_sync import sync_routines
 _LOGGER = logging.getLogger(__name__)
 
 CARD_STATIC_URL = "/routine_manager"
-CARD_URL = "/routine_manager/routine-manager-card-v15.js?v=1.1.6"
+CARD_URL = "/routine_manager/routine-manager-card-v15.js?v=1.1.7"
 CARD_PATH = Path(__file__).parent / "www"
 CARD_STATIC_REGISTERED = f"{DOMAIN}_card_static_registered"
 
