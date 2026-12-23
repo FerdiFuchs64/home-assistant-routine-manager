@@ -41,10 +41,12 @@ def caldav_client(connection, timeout=30):
         )
         yield client
     finally:
-        if client is not None:
-            client.close()
-        if ca_path:
-            try:
-                os.unlink(ca_path)
-            except FileNotFoundError:
-                pass
+        try:
+            if client is not None:
+                client.close()
+        finally:
+            if ca_path:
+                try:
+                    os.unlink(ca_path)
+                except FileNotFoundError:
+                    pass
