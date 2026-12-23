@@ -32,6 +32,38 @@ CARD_URL = "/routine_manager/routine-manager-card-v15.js?v=1.1.7"
 CARD_PATH = Path(__file__).parent / "www"
 CARD_STATIC_REGISTERED = f"{DOMAIN}_card_static_registered"
 
+async def async_register_card_resource(hass: HomeAssistant) -> None:
+    """Register the card as a Lovelace resource in storage mode."""
+    lovelace = hass.data.get("lovelace")
+    resources = getattr(lovelace, "resources", None)
+    if resources is None and isinstance(lovelace, dict):
+        resources = lovelace.get("resources")
+
+    if resources is not None and all(
+        hasattr(resources, name)
+        for name in ("async_get_info", "async_items", "async_create_item", "async_update_item")
+    ):
+        await resources.async_get_info()
+        for item in resources.async_items():
+            url = item.get("url", "")
+            if url.split("?", 1)[0] == f"{CARD_STATIC_URL}/routine-manager-card-v15.js":
+                if url != CARD_URL or item.get("res_type") != "module":
+                    await resources.async_update_item(
+                        item["id"],
+                        {"res_type": "module", "url": CARD_URL},
+                    )
+                return
+        await resources.async_create_item(
+            {"res_type": "module", "url": CARD_URL}
+        )
+        return
+
+    # YAML dashboards and installations without a storage resource collection
+    # use Home Assistant's global extra-module loader.
+    add_extra_js_url(hass, CARD_URL)
+
+
+
 
 TIME_SCHEMA = vol.Match(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
 
@@ -148,7 +180,7 @@ async def async_setup_entry(
 ):
     # Load the custom card automatically so it is available in the dashboard
     # card picker without a manually configured Lovelace resource.
-    add_extra_js_url(hass, CARD_URL)
+    await async_register_card_resource(hass)
 
     storage = RoutineStorage(hass)
     await storage.async_load()
