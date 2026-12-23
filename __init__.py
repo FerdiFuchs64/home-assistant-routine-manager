@@ -44,23 +44,28 @@ async def async_register_card_resource(hass: HomeAssistant) -> None:
         hasattr(resources, name)
         for name in ("async_get_info", "async_items", "async_create_item", "async_update_item")
     ):
-        await resources.async_get_info()
-        for item in resources.async_items():
-            url = item.get("url", "")
-            if url.split("?", 1)[0] == f"{CARD_STATIC_URL}/routine-manager-card-v15.js":
-                if url != CARD_URL or item.get("res_type") != "module":
-                    await resources.async_update_item(
-                        item["id"],
-                        {"res_type": "module", "url": CARD_URL},
-                    )
-                return
-        await resources.async_create_item(
-            {"res_type": "module", "url": CARD_URL}
-        )
-        return
+        try:
+            await resources.async_get_info()
+            for item in resources.async_items():
+                url = item.get("url", "")
+                if url.split("?", 1)[0] == f"{CARD_STATIC_URL}/routine-manager-card-v15.js":
+                    if url != CARD_URL or item.get("res_type") != "module":
+                        await resources.async_update_item(
+                            item["id"],
+                            {"res_type": "module", "url": CARD_URL},
+                        )
+                    return
+            await resources.async_create_item(
+                {"res_type": "module", "url": CARD_URL}
+            )
+            return
+        except (HomeAssistantError, RuntimeError, ValueError):
+            # YAML resource mode is read-only. Fall back to the frontend module
+            # loader when Home Assistant cannot write to the Lovelace resource store.
+            _LOGGER.debug("Lovelace resource store is not writable; using extra module URL")
 
-    # YAML dashboards and installations without a storage resource collection
-    # use Home Assistant's global extra-module loader.
+    # YAML dashboards and installations without a writable storage resource
+    # collection use Home Assistant's global extra-module loader.
     add_extra_js_url(hass, CARD_URL)
 
 
