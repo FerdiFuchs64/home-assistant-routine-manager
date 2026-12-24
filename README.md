@@ -22,6 +22,32 @@ A custom integration for [Home Assistant](https://www.home-assistant.io/) to man
 - Automatically synchronize after routine changes and once daily at 03:00 (Home Assistant local time).
 - Store routine data in Home Assistant's built-in storage.
 
+## Why CalDAV instead of a native Home Assistant calendar?
+
+Routine Manager deliberately writes routine appointments to an external CalDAV calendar instead of maintaining a separate calendar entity inside Home Assistant. Home Assistant's calendar interface is primarily an integration-facing interface: calendar providers expose events to dashboards and automations, while event creation, editing, and deletion depend on the capabilities implemented by each provider. A custom calendar maintained only inside this integration would be a second, isolated event store and would not automatically be available in Nextcloud or other calendar apps.
+
+CalDAV provides one standards-based source of truth. Routine Manager can create, update, and remove only its own events on the selected calendar, while the same appointments remain accessible in Nextcloud and on synchronized phones and computers. Home Assistant can independently connect to that same CalDAV account and display the calendar as a native `calendar.*` entity. This avoids duplicate calendar data and keeps calendar management interoperable across platforms.
+
+## Show the Nextcloud calendar in Home Assistant
+
+Routine Manager writes events to the CalDAV calendar selected during its setup. To display those events in Home Assistant's built-in Calendar dashboard as well, add the same Nextcloud account using Home Assistant's built-in **CalDAV** integration:
+
+1. In Nextcloud, open **Calendar settings** and copy the CalDAV address, or use the server DAV endpoint below.
+2. In Home Assistant, open **Settings → Devices & services → Add integration**.
+3. Search for **CalDAV** and select the built-in integration.
+4. Enter your Nextcloud server URL, username, and password. The usual server endpoint is:
+
+   ```text
+   https://your-nextcloud.example.com/remote.php/dav
+   ```
+
+5. If your Nextcloud account uses two-factor authentication, create a dedicated app password in Nextcloud under **Personal settings → Security → Devices & sessions** and use that password in Home Assistant.
+6. Finish setup and open the **Calendar** dashboard. The calendars discovered from your Nextcloud account should be available there as calendar entities.
+
+The built-in Home Assistant CalDAV integration is read-oriented for calendar display and automation use; Routine Manager remains responsible for writing its routine events. The built-in integration refreshes calendar data approximately every 15 minutes, so newly synchronized routine events may not appear immediately. See the [official Home Assistant CalDAV documentation](https://www.home-assistant.io/integrations/caldav/) for current setup details and troubleshooting.
+
+If your Nextcloud server uses a private or self-signed certificate, Home Assistant's CalDAV integration may require certificate verification to be disabled in its reconfiguration options. Prefer installing/trusting the correct CA certificate where possible instead of disabling verification.
+
 ## Requirements
 
 - Home Assistant 2026.3 or newer (for local integration branding).
